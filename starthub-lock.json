@@ -1,0 +1,77 @@
+{
+  "name": "deploy-grafana-single-instance",
+  "description": "Deploy a single Grafana instance",
+  "version": "0.0.1",
+  "kind": "composition",
+  "manifest_version": 1,
+  "repository": "github.com/tgirotto/deploy-grafana-single-instance",
+  "license": "MIT",
+  "inputs": [
+    {
+      "name": "droplet_config",
+      "type": "DigitalOceanDropletConfig",
+      "required": true
+    },
+    {
+      "name": "ssh_user",
+      "type": "string",
+      "required": true
+    }
+  ],
+  "steps": {
+    "ssh_keygen": {
+      "uses": "tgirotto/ssh-keygen:0.0.1",
+      "inputs": [
+        {
+          "t": "rsa",
+          "b": 2048,
+          "C": "demo@example.com"
+        }
+      ]
+    },
+    "do_create_ssh_key": {
+      "uses": "tgirotto/do-create-ssh-key:0.0.1",
+      "inputs": [
+        {
+          "api_token": "{{inputs[0].api_token}}",
+          "name": "eee",
+          "public_key": "{{steps.ssh_keygen.outputs[1]}}"
+        }
+      ]
+    }
+  },
+  "outputs": [
+    {
+      "name": "do_create_ssh_key",
+      "type": "string",
+      "value": "{{steps.do_create_ssh_key.outputs[0]}}"
+    }
+  ],
+  "types": {
+    "DigitalOceanDropletConfig": {
+      "api_token": "string",
+      "name": "string",
+      "region": "string",
+      "size": "string",
+      "image": "string",
+      "backups": "boolean",
+      "ipv6": "boolean",
+      "monitoring": "boolean",
+      "tags": "array",
+      "user_data": "string"
+    },
+    "DigitalOceanSSHKey": {
+      "id": "number",
+      "name": "string",
+      "fingerprint": "string",
+      "public_key": "string"
+    }
+  },
+  "permissions": {
+    "fs": ["read"],
+    "net": ["http", "https"]
+  },
+  "mirrors": [
+    "https://api.starthub.so/storage/v1/object/public/artifacts/digital-ocean/deploy-grafana-single-instance/0.0.1/artifact.zip"
+  ]
+}
